@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>ExoPaso</title>
+
+<!-- PWA / "instalar en el celular" -->
+<meta name="theme-color" content="#1F4D3D" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ExoPaso" />
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22ExoPaso%22,%22short_name%22:%22ExoPaso%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23EEF2ED%22,%22theme_color%22:%22%231F4D3D%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%253Csvg%2520xmlns%253D%2527http://www.w3.org/2000/svg%2527%2520viewBox%253D%25270%25200%2520100%2520100%2527%253E%253Crect%2520width%253D%2527100%2527%2520height%253D%2527100%2527%2520rx%253D%252722%2527%2520fill%253D%2527%25231F4D3D%2527/%253E%253Ctext%2520x%253D%252750%2527%2520y%253D%252568%2527%2520font-size%253D%252755%2527%2520text-anchor%253D%2527middle%2527%2520fill%253D%2527white%2527%2520font-family%253D%2527Georgia%2527%253EE%253C/text%253E%253C/svg%253E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231F4D3D'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Georgia'%3EE%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231F4D3D'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Georgia'%3EE%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#EEF2ED; --card:#FFFFFF; --ink:#1F2A22; --ink-soft:#5B6B5E;
+    --teal:#1F4D3D; --teal-soft:#E4EEE9; --ochre:#C8791A; --ochre-soft:#FBEDDB;
+    --red:#B23A2E; --red-soft:#FBE7E4; --line:#DDE5DC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:420px; margin:0 auto; padding:20px 16px 40px;}
+  .header{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .logo{font-family:'Fraunces',serif; font-size:26px; font-weight:600; color:var(--teal); line-height:1;}
+  .sub{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .statusicons{display:flex; gap:10px; align-items:center; font-size:12px; color:var(--ink-soft);}
+
+  .famPicker{position:relative; margin-bottom:14px;}
+  .famBtn{
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:10px 14px; font-size:13px; color:var(--ink); cursor:pointer;
+  }
+  .famList{
+    position:absolute; top:46px; left:0; right:0; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; padding:8px; z-index:10;
+    box-shadow:0 8px 20px rgba(0,0,0,.08); display:none;
+  }
+  .famList.open{display:block;}
+  .famItem{padding:8px; font-size:13px; display:flex; align-items:center; gap:8px;}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--teal);}
+
+  .hero{border-radius:20px; padding:22px 20px; margin-bottom:16px; transition:background .4s ease; background:var(--teal-soft);}
+  .hero .who{font-size:12px; color:var(--ink-soft); margin-bottom:4px;}
+  .hero .status{font-family:'Fraunces',serif; font-size:22px; font-weight:600; display:flex; align-items:center; gap:8px; color:var(--teal);}
+  .hero .steps{margin-top:14px; font-size:13px;}
+  .footpath{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;}
+  .footpath span{font-size:18px; filter:grayscale(1); opacity:.35; transition:.4s;}
+  .footpath span.filled{filter:none; opacity:1;}
+
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .statcard{background:var(--card); border-radius:16px; padding:16px; border:1px solid var(--line);}
+  .statcard .label{font-size:12px; color:var(--ink-soft); margin-top:8px;}
+  .statcard .value{font-family:'Fraunces',serif; font-size:20px; font-weight:600;}
+
+  .sectionTitle{margin-bottom:8px; font-family:'Fraunces',serif; font-size:16px; font-weight:600;}
+  .alerts{display:flex; flex-direction:column; gap:8px; margin-bottom:20px;}
+  .alertCard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;}
+  .alertRow{display:flex; align-items:center; gap:12px;}
+  .alertDot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+  .alertTitle{font-size:13px; font-weight:600;}
+  .alertNote{font-size:12px; color:var(--ink-soft);}
+  .alertTime{font-size:11px; color:var(--ink-soft); white-space:nowrap;}
+  .notifiedTo{font-size:11px; color:var(--teal); margin-top:6px; margin-left:20px;}
+
+  .demoBox{background:var(--card); border:1px dashed var(--line); border-radius:16px; padding:16px;}
+  .demoLabel{font-size:12px; color:var(--ink-soft); margin-bottom:10px;}
+  .btnRow{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{background:#fff; border-radius:10px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; border:1.5px solid;}
+  .btn.ochre{color:var(--ochre); border-color:var(--ochre);}
+  .btn.red{color:var(--red); border-color:var(--red);}
+
+  .footer{text-align:center; font-size:11px; color:var(--ink-soft); margin-top:18px;}
+
+  .toast{
+    position:fixed; top:calc(16px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; border-radius:14px; padding:12px 16px;
+    display:flex; align-items:center; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    max-width:340px; width:88vw; z-index:50; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast .ttitle{font-size:13px; font-weight:700;}
+  .toast .tnote{font-size:11px; color:#C9CFC9;}
+  .toast .close{background:none; border:none; color:#C9CFC9; font-size:16px; cursor:pointer; margin-left:auto;}
+
+  .install-hint{
+    background:#fff8e8; border:1px solid #f0dca0; border-radius:12px; padding:10px 12px;
+    font-size:12px; color:#6b5312; margin-bottom:16px; display:none;
+  }
+  .install-hint.show{display:block;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="install-hint" id="installHint">
+      📲 Para usarla como app: toca el botón <strong>Compartir</strong> de tu navegador y elige
+      <strong>"Agregar a pantalla de inicio"</strong>.
+    </div>
+
+    <div class="header">
+      <div>
+        <div class="logo">ExoPaso</div>
+        <div class="sub">monitoreo y notificación familiar</div>
+      </div>
+      <div class="statusicons">
+        <span id="bleIcon">🔵</span>
+        <span id="battery">🔋 78%</span>
+      </div>
+    </div>
+
+    <div class="famPicker">
+      <button class="famBtn" id="famBtn">
+        <span>👨‍👩‍👦 Viendo a: <strong>Papá</strong></span>
+        <span>▾</span>
+      </button>
+      <div class="famList" id="famList">
+        <div style="font-size:11px;color:var(--ink-soft);padding:4px 8px;">Familiares vinculados a este perfil</div>
+        <div class="famItem"><span class="dot"></span>María (hija)</div>
+        <div class="famItem"><span class="dot"></span>Andrés (nieto)</div>
+      </div>
+    </div>
+
+    <div class="hero" id="hero">
+      <div class="who">Papá &middot; ahora</div>
+      <div class="status" id="statusText">❤️ Todo en orden</div>
+      <div class="steps">Pasos de hoy: <strong id="stepsVal">1,240</strong> / 2,500</div>
+      <div class="footpath" id="footpath"></div>
+    </div>
+
+    <div class="stats">
+      <div class="statcard">
+        <div>📈</div>
+        <div class="label">Ritmo de marcha</div>
+        <div class="value">Estable</div>
+      </div>
+      <div class="statcard">
+        <div>🕒</div>
+        <div class="label">Última caminata</div>
+        <div class="value">10:32 a.m.</div>
+      </div>
+    </div>
+
+    <div class="sectionTitle">Historial de hoy</div>
+    <div class="alerts" id="alertsList"></div>
+
+    <div class="demoBox">
+      <div class="demoLabel">Simular señal del sensor (para la demostración en clase):</div>
+      <div class="btnRow">
+        <button class="btn ochre" onclick="simulateAlert('fatiga')">Fatiga</button>
+        <button class="btn ochre" onclick="simulateAlert('cojera')">Cojera</button>
+        <button class="btn red" onclick="simulateAlert('caida')">Caída</button>
+      </div>
+    </div>
+
+    <div class="footer">Conectado por Bluetooth al módulo sensor &middot; ExoPaso v0.1</div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastIcon">🔔</span>
+    <div>
+      <div class="ttitle" id="toastTitle"></div>
+      <div class="tnote" id="toastNote"></div>
+    </div>
+    <button class="close" onclick="hideToast()">✕</button>
+  </div>
+
+<script>
+  const ALERT_TYPES = {
+    fatiga: { label: "Fatiga detectada", tone: "var(--ochre)", bg: "var(--ochre-soft)", icon:"🔔" },
+    cojera: { label: "Asimetría en el paso", tone: "var(--ochre)", bg: "var(--ochre-soft)", icon:"🔔" },
+    caida:  { label: "Posible caída", tone: "var(--red)", bg: "var(--red-soft)", icon:"🚨" },
+    ok:     { label: "Todo en orden", tone: "var(--teal)", bg: "var(--teal-soft)", icon:"❤️" },
+  };
+
+  let steps = 1240;
+  const goal = 2500;
+  let status = "ok";
+  let alerts = [
+    { type:"cojera", time:"9:15 a.m.", note:"Ligera asimetría en pierna derecha por 40s.", notifiedTo:"María, Andrés" },
+    { type:"ok", time:"8:02 a.m.", note:"Caminata matutina completada sin incidentes.", notifiedTo:"—" },
+  ];
+
+  function renderFootpath(){
+    const total = 10;
+    const filled = Math.round(Math.min(steps, goal) / goal * total);
+    const el = document.getElementById('footpath');
+    el.innerHTML = '';
+    for(let i=0;i<total;i++){
+      const s = document.createElement('span');
+      s.textContent = '👣';
+      s.style.transform = i % 2 === 0 ? 'rotate(-8deg)' : 'rotate(8deg) translateY(3px)';
+      if(i < filled) s.classList.add('filled');
+      el.appendChild(s);
+    }
+  }
+
+  function renderHero(){
+    const meta = ALERT_TYPES[status];
+    const hero = document.getElementById('hero');
+    hero.style.background = meta.bg;
+    document.getElementById('statusText').style.color = meta.tone;
+    document.getElementById('statusText').innerHTML = meta.icon + ' ' + meta.label;
+    document.getElementById('stepsVal').textContent = steps.toLocaleString('es-EC');
+  }
+
+  function renderAlerts(){
+    const list = document.getElementById('alertsList');
+    list.innerHTML = '';
+    alerts.forEach(a => {
+      const meta = ALERT_TYPES[a.type];
+      const card = document.createElement('div');
+      card.className = 'alertCard';
+      card.innerHTML = `
+        <div class="alertRow">
+          <div class="alertDot" style="background:${meta.tone}"></div>
+          <div style="flex:1;min-width:0;">
+            <div class="alertTitle">${meta.label}</div>
+            <div class="alertNote">${a.note}</div>
+          </div>
+          <div class="alertTime">${a.time}</div>
+        </div>
+        ${a.notifiedTo !== '—' ? `<div class="notifiedTo">Notificado a: ${a.notifiedTo}</div>` : ''}
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function showToast(a){
+    const meta = ALERT_TYPES[a.type];
+    document.getElementById('toastIcon').textContent = meta.icon;
+    document.getElementById('toastTitle').textContent = meta.label;
+    document.getElementById('toastNote').textContent = a.note;
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(hideToast, 5500);
+  }
+  function hideToast(){
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  function simulateAlert(type){
+    const now = new Date();
+    const time = now.toLocaleTimeString('es-EC', { hour:'numeric', minute:'2-digit' });
+    const notes = {
+      fatiga: "3 avisos de fatiga seguidos en los últimos 10 minutos.",
+      caida: "Sin movimiento detectado tras impacto brusco.",
+      cojera: "Cambio de ritmo entre pierna izquierda y derecha.",
+    };
+    const entry = { type, time, note: notes[type], notifiedTo: "María, Andrés" };
+    alerts.unshift(entry);
+    status = type === 'caida' ? 'caida' : 'fatiga';
+    renderHero();
+    renderAlerts();
+    showToast(entry);
+    if(type !== 'caida'){
+      setTimeout(() => { status = 'ok'; renderHero(); }, 6000);
+    }
+  }
+
+  // Simulate steps ticking up like a live sensor feed
+  setInterval(() => {
+    if(steps < goal){
+      steps += Math.floor(Math.random()*12);
+      renderHero();
+      renderFootpath();
+    }
+  }, 2500);
+
+  // Familiar picker dropdown
+  document.getElementById('famBtn').addEventListener('click', () => {
+    document.getElementById('famList').classList.toggle('open');
+  });
+
+  // Show "add to home screen" hint if not already installed/standalone
+  if (!window.matchMedia('(display-mode: standalone)').matches && !window.navigator.standalone) {
+    document.getElementById('installHint').classList.add('show');
+  }
+
+  renderFootpath();
+  renderHero();
+  renderAlerts();
+</script>
+</body>
+    </html>
